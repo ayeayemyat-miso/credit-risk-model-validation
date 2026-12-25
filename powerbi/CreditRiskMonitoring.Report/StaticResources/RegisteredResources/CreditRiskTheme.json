@@ -1,0 +1,31 @@
+{
+  "name": "CreditRiskTheme",
+  "dataColors": [
+    "#257de0",
+    "#f47230",
+    "#7a8b99",
+    "#116466",
+    "#9dc3f0",
+    "#b3541e"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#17324D",
+  "tableAccent": "#257de0",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#17324D"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#444444"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#17324D"
+    }
+  }
+}

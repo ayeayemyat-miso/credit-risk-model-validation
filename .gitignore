@@ -38,3 +38,7 @@ data/processed/*
 !data/processed/staging.parquet
 !data/processed/ecl_results.parquet
 !data/processed/rwa_results.parquet
+
+# Power BI local settings and data cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

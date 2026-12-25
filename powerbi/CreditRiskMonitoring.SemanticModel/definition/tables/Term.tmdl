@@ -1,0 +1,17 @@
+table Term
+	lineageTag: 326fddf3-d7fc-5594-8e9f-1f1a5e9098eb
+
+	column 'Term (months)'
+		dataType: int64
+		formatString: 0
+		lineageTag: ee364e4f-2374-5d10-82d4-00b249c532cf
+		summarizeBy: none
+		sourceColumn: term_months
+
+	partition Term = m
+		mode: import
+		source =
+				let
+				    Source = Table.Sort(Table.Distinct(Table.SelectColumns(#"Vintage summary", {"term_months"})), {"term_months"})
+				in
+				    Source

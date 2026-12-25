@@ -1,0 +1,96 @@
+table 'Vintage summary'
+	lineageTag: 49bd23a7-d598-51b4-a27c-302d1433af5a
+
+	/// Loans granted, credit policy exceptions left out
+	measure 'Vintage loans' = IF(HASONEVALUE('Term'[Term (months)]), SUM('Vintage summary'[loans]))
+		formatString: #,0
+		lineageTag: fd38ddff-5a63-5a38-b485-e9aa919714fd
+
+	/// Final only for vintages where every loan has finished
+	measure 'Bad rate to date' = IF(HASONEVALUE('Term'[Term (months)]), DIVIDE(SUM('Vintage summary'[bad_loans]), SUM('Vintage summary'[loans])))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fbe597cc-d42a-50f0-9631-5a4fb7e0b7bf
+
+	/// Principal lost after recoveries, as a share of the amount lent
+	measure 'Net loss rate to date' = IF(HASONEVALUE('Term'[Term (months)]), DIVIDE(SUMX('Vintage summary', 'Vintage summary'[funded_amount] * 'Vintage summary'[net_loss_rate_to_date]), SUM('Vintage summary'[funded_amount])))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0b585b4f-9a2d-53b5-a88b-700d2481b9ad
+
+	/// Loans that are fully repaid or bad
+	measure 'Share finished' = DIVIDE(SUMX('Vintage summary', 'Vintage summary'[loans] * 'Vintage summary'[pct_resolved]), SUM('Vintage summary'[loans]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c02a944b-b6da-5fcb-a0d6-c38b5d6b27ea
+
+	column issue_year
+		dataType: int64
+		isHidden
+		lineageTag: 5f606b75-aa99-5a6d-8cfd-b6a85694e96f
+		summarizeBy: none
+		sourceColumn: issue_year
+
+	column term_months
+		dataType: int64
+		isHidden
+		lineageTag: 2c18c6f3-7e6d-5403-895b-7ece71529e44
+		summarizeBy: none
+		sourceColumn: term_months
+
+	column loans
+		dataType: int64
+		isHidden
+		lineageTag: b2211569-08e6-50a9-80b5-1ade09ad93f8
+		summarizeBy: none
+		sourceColumn: loans
+
+	column funded_amount
+		dataType: double
+		isHidden
+		lineageTag: ba90294c-9dc7-5b16-a04f-9d85c9c1bfe9
+		summarizeBy: none
+		sourceColumn: funded_amount
+
+	column bad_loans
+		dataType: int64
+		isHidden
+		lineageTag: 21595dea-d36d-59b0-8cde-35cc215abfc4
+		summarizeBy: none
+		sourceColumn: bad_loans
+
+	column net_loss_rate_to_date
+		dataType: double
+		isHidden
+		lineageTag: 54fc822b-2b60-5fbe-b660-c2972f99a356
+		summarizeBy: none
+		sourceColumn: net_loss_rate_to_date
+
+	column pct_resolved
+		dataType: double
+		isHidden
+		lineageTag: 9556b139-ae66-5947-ac6e-6d0e091587e0
+		summarizeBy: none
+		sourceColumn: pct_resolved
+
+	column fully_matured
+		dataType: string
+		isHidden
+		lineageTag: 8fbf3d93-a31b-5ebe-b156-da6ae6e09369
+		summarizeBy: none
+		sourceColumn: fully_matured
+
+	column Status
+		dataType: string
+		lineageTag: c2b046bf-c3bf-5b0b-9f68-fec8b86280ed
+		summarizeBy: none
+		sourceColumn: Status
+
+	partition 'Vintage summary' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sql\vintage_summary.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"issue_year", "term_months", "loans", "funded_amount", "bad_loans", "net_loss_rate_to_date", "pct_resolved", "fully_matured"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"issue_year", Int64.Type}, {"term_months", Int64.Type}, {"loans", Int64.Type}, {"funded_amount", type number}, {"bad_loans", Int64.Type}, {"net_loss_rate_to_date", type number}, {"pct_resolved", type number}, {"fully_matured", type text}}, "en-US"),
+				    WithStatus = Table.AddColumn(Typed, "Status", each if [fully_matured] = "true" then "Finished" else "Still open", type text)
+				in
+				    WithStatus

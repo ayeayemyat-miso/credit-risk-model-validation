@@ -1,0 +1,15 @@
+relationship a3c59e86-760b-5f79-bc16-c0edaac1f1d6
+	fromColumn: 'Vintage summary'.issue_year
+	toColumn: Vintage.'Issue year'
+
+relationship a796403c-93ca-5ca1-8dbf-217513bfb1be
+	fromColumn: 'Vintage curve'.issue_year
+	toColumn: Vintage.'Issue year'
+
+relationship 394e3726-3704-5ba3-a34d-d5ee837430ca
+	fromColumn: 'Vintage summary'.term_months
+	toColumn: Term.'Term (months)'
+
+relationship f4d245cd-ba87-563a-99f0-04054ce786c1
+	fromColumn: 'Vintage curve'.term_months
+	toColumn: Term.'Term (months)'

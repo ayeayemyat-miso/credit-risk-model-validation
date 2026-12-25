@@ -247,7 +247,8 @@ class Scorecard:
 
     def save(self, path):
         content = {"base_score": BASE_SCORE, "base_odds": BASE_ODDS, "pdo": PDO} | asdict(self)
-        path.write_text(json.dumps(content, indent=2), encoding="utf-8")
+        # Same bytes on every system: the saved policy stores a SHA-256 of this file.
+        path.write_text(json.dumps(content, indent=2), encoding="utf-8", newline="\r\n")
 
     @classmethod
     def load(cls, path):

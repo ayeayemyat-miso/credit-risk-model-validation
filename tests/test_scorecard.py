@@ -1,5 +1,6 @@
 """Scorecard maths checked against hand calculations and against scikit-learn."""
 from math import log
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -290,3 +291,10 @@ def test_saved_scorecard_gives_the_same_scores(built, tmp_path, monkeypatch):
             changed.setattr(sc, name, 20)
             with pytest.raises(ValueError, match="points scale"):
                 Scorecard.load(path)
+
+
+def test_saving_the_published_scorecard_gives_the_same_bytes(tmp_path):
+    published = Path(__file__).resolve().parents[1] / "models" / "scorecard.json"
+    copy = tmp_path / "scorecard.json"
+    Scorecard.load(published).save(copy)
+    assert copy.read_bytes() == published.read_bytes()

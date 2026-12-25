@@ -1,0 +1,17 @@
+table Vintage
+	lineageTag: 381b8331-4acd-583e-b018-20f83957efb8
+
+	column 'Issue year'
+		dataType: int64
+		formatString: 0
+		lineageTag: cfba2edb-d049-568c-b203-7bc7f5af5b25
+		summarizeBy: none
+		sourceColumn: issue_year
+
+	partition Vintage = m
+		mode: import
+		source =
+				let
+				    Source = Table.Sort(Table.Distinct(Table.SelectColumns(#"Vintage summary", {"issue_year"})), {"issue_year"})
+				in
+				    Source

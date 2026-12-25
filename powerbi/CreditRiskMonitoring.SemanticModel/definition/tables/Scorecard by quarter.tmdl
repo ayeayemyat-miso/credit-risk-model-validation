@@ -1,0 +1,76 @@
+table 'Scorecard by quarter'
+	lineageTag: f6470f3b-a389-55d1-94b0-eba7e6534a9d
+
+	/// 36-month loans
+	measure 'Scored loans' = SUM('Scorecard by quarter'[loans])
+		formatString: #,0
+		lineageTag: 62b5a14e-a17a-558d-82d1-72ae0f57cd50
+
+	measure 'Observed bad rate' = DIVIDE(SUMX('Scorecard by quarter', 'Scorecard by quarter'[loans] * 'Scorecard by quarter'[observed_bad_rate]), [Scored loans])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f5601d39-f956-559b-a436-9c09e05e6b70
+
+	measure 'Predicted bad rate' = DIVIDE(SUMX('Scorecard by quarter', 'Scorecard by quarter'[loans] * 'Scorecard by quarter'[predicted_bad_rate]), [Scored loans])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 60bea367-17e5-5a63-b420-52a271fbbe6b
+
+	/// The limit set before the test is 0.90 to 1.10
+	measure 'Predicted / observed' = DIVIDE([Predicted bad rate], [Observed bad rate])
+		formatString: 0.00
+		lineageTag: a6cb6959-5dc6-5046-b20d-f74e9c82a416
+
+	/// Cannot be averaged, so it shows for one quarter at a time
+	measure 'AUC in the quarter' = IF(HASONEVALUE('Scorecard by quarter'[Issue quarter]), SUM('Scorecard by quarter'[auc]))
+		formatString: 0.000
+		lineageTag: c2d2816f-c43a-55a9-8e41-de8751ea9988
+
+	column Sample
+		dataType: string
+		lineageTag: e625f48b-870a-5707-823b-1749306aff09
+		summarizeBy: none
+		sourceColumn: Sample
+
+	column 'Issue quarter'
+		dataType: string
+		lineageTag: ce03ef40-d808-5e02-a293-fe7892c25ded
+		summarizeBy: none
+		sourceColumn: group
+
+	column loans
+		dataType: int64
+		isHidden
+		lineageTag: ea619c98-1dff-5127-bada-7ccb2d87bbe6
+		summarizeBy: none
+		sourceColumn: loans
+
+	column observed_bad_rate
+		dataType: double
+		isHidden
+		lineageTag: 4533ad27-62ab-537b-b786-52976f80a73b
+		summarizeBy: none
+		sourceColumn: observed_bad_rate
+
+	column predicted_bad_rate
+		dataType: double
+		isHidden
+		lineageTag: b4caf944-0adb-5561-8caa-dc38b2124af5
+		summarizeBy: none
+		sourceColumn: predicted_bad_rate
+
+	column auc
+		dataType: double
+		isHidden
+		lineageTag: 09a6642b-694e-5758-8db0-676c9ce52686
+		summarizeBy: none
+		sourceColumn: auc
+
+	partition 'Scorecard by quarter' = m
+		mode: import
+		source =
+				let
+				    Read = (folder, label) => Table.AddColumn(Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "validation\" & folder & "\by_quarter.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]), "Sample", each label, type text),
+				    Both = Table.Combine({Read("validation", "2014"), Read("final_test", "2015 final test")}),
+				    Kept = Table.SelectColumns(Both, {"Sample", "group", "loans", "observed_bad_rate", "predicted_bad_rate", "auc"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"group", type text}, {"loans", Int64.Type}, {"observed_bad_rate", type number}, {"predicted_bad_rate", type number}, {"auc", type number}}, "en-US")
+				in
+				    Typed

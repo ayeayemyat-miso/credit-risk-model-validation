@@ -1,0 +1,3 @@
+/// Folder "reports" of the project. Change it if the project is somewhere else. It must end with a backslash.
+expression DataFolder = "D:\0.1111 Visual Studio Code Projects\credit-risk-model-validation\reports\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4a741185-6d26-52b0-ae92-6d6926b9b9b2

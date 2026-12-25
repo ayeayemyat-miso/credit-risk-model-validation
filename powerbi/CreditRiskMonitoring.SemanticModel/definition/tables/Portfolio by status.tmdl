@@ -1,0 +1,65 @@
+table 'Portfolio by status'
+	lineageTag: 03127eea-4db4-52d8-8d14-1089c221fee4
+
+	/// All loans, 2007 to 2018
+	measure 'Loans granted' = SUM('Portfolio by status'[loans])
+		formatString: #,0
+		lineageTag: 57b9ffba-bdd7-50ac-9165-e21709711d36
+
+	/// All loans, 2007 to 2018
+	measure 'Amount granted' = SUM('Portfolio by status'[funded_amount])
+		formatString: $#,0
+		lineageTag: 723bcba7-5218-5136-b249-5a1ffe2a2198
+
+	/// Still owed at the snapshot
+	measure 'Balance by status' = SUM('Portfolio by status'[outstanding_principal])
+		formatString: $#,0
+		lineageTag: 22fd23f5-2c28-5e2c-bf97-d4d5d13daff5
+
+	measure 'Share of loans' = DIVIDE([Loans granted], CALCULATE([Loans granted], REMOVEFILTERS('Portfolio by status')))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 525c449f-2407-5bd9-9923-0ea684296a87
+
+	column Outcome
+		dataType: string
+		lineageTag: 86737da4-5393-5c3b-ae3b-a3b9e69852af
+		summarizeBy: none
+		sourceColumn: outcome
+
+	column 'Loan status'
+		dataType: string
+		lineageTag: 3af1f2e5-b993-5c7c-82d3-a266d2d203d3
+		summarizeBy: none
+		sourceColumn: loan_status
+
+	column loans
+		dataType: int64
+		isHidden
+		lineageTag: 4fec317e-0842-5119-944f-abb6d680af32
+		summarizeBy: none
+		sourceColumn: loans
+
+	column funded_amount
+		dataType: double
+		isHidden
+		lineageTag: b6227f6a-1d84-5f44-9bfc-58a5faabfe2f
+		summarizeBy: none
+		sourceColumn: funded_amount
+
+	column outstanding_principal
+		dataType: double
+		isHidden
+		lineageTag: 09903410-2676-5c1e-81e0-8f8dd66b8528
+		summarizeBy: none
+		sourceColumn: outstanding_principal
+
+	partition 'Portfolio by status' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sql\portfolio_by_status.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"outcome", "loan_status", "loans", "funded_amount", "outstanding_principal"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"outcome", type text}, {"loan_status", type text}, {"loans", Int64.Type}, {"funded_amount", type number}, {"outstanding_principal", type number}}, "en-US")
+				in
+				    Typed

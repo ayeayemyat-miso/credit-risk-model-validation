@@ -77,7 +77,7 @@ def main():
     parser.add_argument("--reload", action="store_true", help="read the raw CSV again")
     args = parser.parse_args()
     if not RAW.exists():
-        raise SystemExit(f"Raw data not found: {RAW}. See 'SQL Data Layer' in README.md.")
+        raise SystemExit(f"Raw data not found: {RAW}. See 'Rebuild the scorecard results' in README.md.")
     start = time.time()
     with duckdb.connect(str(DB)) as con:
         build(con, RAW, reload=args.reload)

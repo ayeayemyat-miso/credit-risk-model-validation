@@ -1,0 +1,45 @@
+table 'Scorecard limits'
+	lineageTag: b0829263-da74-5404-aeb6-3efb9b16b63b
+
+	measure 'Check value' = IF(HASONEVALUE('Scorecard limits'[Sample]) && HASONEVALUE('Scorecard limits'[Check]), SUM('Scorecard limits'[value]))
+		formatString: 0.00##
+		lineageTag: 1d63cf76-4baf-5dda-9b6f-53bf7b551b7f
+
+	measure 'Result colour' = SWITCH(SELECTEDVALUE('Scorecard limits'[Result]), "red", "#F8D5D3", "amber", "#FCEBCB", "green", "#DDF0E2")
+		lineageTag: 3574f3d5-76eb-5b06-8eea-c9e4221c6416
+
+	column Sample
+		dataType: string
+		lineageTag: f3843287-387d-5c2f-9247-fc9b3f853539
+		summarizeBy: none
+		sourceColumn: Sample
+
+	column Check
+		dataType: string
+		lineageTag: 881d60af-a345-5a1d-9483-0b9d371189dd
+		summarizeBy: none
+		sourceColumn: check
+
+	column value
+		dataType: double
+		isHidden
+		lineageTag: 7653e078-02da-5d5e-9e5c-64633a32e686
+		summarizeBy: none
+		sourceColumn: value
+
+	column Result
+		dataType: string
+		lineageTag: dfd3ea3c-1dbd-5726-ba9a-6650d4320ec2
+		summarizeBy: none
+		sourceColumn: result
+
+	partition 'Scorecard limits' = m
+		mode: import
+		source =
+				let
+				    Read = (folder, label) => Table.AddColumn(Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "validation\" & folder & "\limits.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]), "Sample", each label, type text),
+				    Both = Table.Combine({Read("validation", "2014"), Read("final_test", "2015 final test")}),
+				    Kept = Table.SelectColumns(Both, {"Sample", "check", "value", "result"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"check", type text}, {"value", type number}, {"result", type text}}, "en-US")
+				in
+				    Typed

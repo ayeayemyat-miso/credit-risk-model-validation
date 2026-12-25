@@ -1,0 +1,62 @@
+table Segments
+	lineageTag: 24e1233d-9fd6-5557-9b21-8a8fb0743ead
+
+	/// 36-month loans issued 2011 to 2013
+	measure 'Development loans' = SUM('Segments'[loans])
+		formatString: #,0
+		lineageTag: 9ac29049-ef90-5fee-92ae-562723ed867b
+
+	/// 36-month loans issued 2011 to 2013
+	measure 'Segment bad rate' = DIVIDE(SUM('Segments'[bad_loans]), SUM('Segments'[loans]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 86e24ff0-4ef8-5e2c-9a8c-946c76df16b4
+
+	/// All groups of the chosen characteristic
+	measure 'Average bad rate' = CALCULATE([Segment bad rate], REMOVEFILTERS('Segments'[Group]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e5fbded4-41e2-5ef3-911c-219cfd60a8fb
+
+	/// Above 1 means riskier than average
+	measure 'Compared with average' = DIVIDE([Segment bad rate], [Average bad rate])
+		formatString: 0.00"x"
+		lineageTag: b572463e-eb42-50a3-9588-d576d04cc991
+
+	column Characteristic
+		dataType: string
+		lineageTag: 78098541-3bb0-5c0b-951e-783f372dd154
+		summarizeBy: none
+		sourceColumn: Characteristic
+
+	column Group
+		dataType: string
+		lineageTag: 6bbdeeea-646f-5d81-93b1-7e25cc96ad99
+		summarizeBy: none
+		sourceColumn: Group
+
+	column loans
+		dataType: int64
+		isHidden
+		lineageTag: 8f49391f-21d9-58a8-ab41-1d84ff2c44c1
+		summarizeBy: none
+		sourceColumn: loans
+
+	column bad_loans
+		dataType: int64
+		isHidden
+		lineageTag: f59cb8ad-09f6-5d06-8a33-420253feae4a
+		summarizeBy: none
+		sourceColumn: bad_loans
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sql\default_rate_by_segment.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"dimension", "segment", "loans", "bad_loans"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"dimension", type text}, {"segment", type text}, {"loans", Int64.Type}, {"bad_loans", Int64.Type}}, "en-US"),
+				    Names = [fico_band = "FICO score", dti_band = "Debt-to-income (%)", income_band = "Annual income", home_ownership = "Home ownership", purpose = "Loan purpose", verification_status = "Income check", lendingclub_grade = "LendingClub grade"],
+				    Named = Table.TransformColumns(Typed, {{"dimension", each Record.FieldOrDefault(Names, _, _), type text}, {"segment", each Text.Upper(Text.Start(_, 1)) & Text.Lower(Text.Middle(Text.Replace(_, "_", " "), 1)), type text}}),
+				    Renamed = Table.RenameColumns(Named, {{"dimension", "Characteristic"}, {"segment", "Group"}})
+				in
+				    Renamed

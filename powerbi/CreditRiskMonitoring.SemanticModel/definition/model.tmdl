@@ -1,0 +1,16 @@
+model Model
+	culture: en-IE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IE
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Vintage
+ref table Term
+ref table 'Vintage summary'
+ref table 'Vintage curve'
+ref table Segments
+ref table 'Portfolio by grade'
+ref table 'Portfolio by status'
+ref table 'Scorecard by quarter'
+ref table 'Scorecard limits'

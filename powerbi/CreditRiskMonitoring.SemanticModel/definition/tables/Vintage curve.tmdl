@@ -1,0 +1,53 @@
+table 'Vintage curve'
+	lineageTag: d7c9eadf-fa00-5478-9c3d-c1df933d4632
+
+	/// Choose one term: 36 and 60 month loans end at different times
+	measure 'Cumulative bad rate' = IF(HASONEVALUE('Term'[Term (months)]), DIVIDE(SUM('Vintage curve'[cumulative_bad_loans]), SUM('Vintage curve'[loans])))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 098a7b0b-1f64-5233-95da-436a76901bc7
+
+	column issue_year
+		dataType: int64
+		isHidden
+		lineageTag: 10eef60f-46f4-595e-9959-1ba86d935204
+		summarizeBy: none
+		sourceColumn: issue_year
+
+	column term_months
+		dataType: int64
+		isHidden
+		lineageTag: 0504b70a-7cfb-5120-9a38-a0534ea81234
+		summarizeBy: none
+		sourceColumn: term_months
+
+	column loans
+		dataType: int64
+		isHidden
+		lineageTag: 77db202c-0b0c-5b1a-8c57-530e67133add
+		summarizeBy: none
+		sourceColumn: loans
+
+	column cumulative_bad_loans
+		dataType: int64
+		isHidden
+		lineageTag: 739fcc14-6f4a-5715-a49f-2e2a16f7a852
+		summarizeBy: none
+		sourceColumn: cumulative_bad_loans
+
+	column 'Months since issue'
+		dataType: int64
+		formatString: 0
+		lineageTag: ee82254e-47ac-59f1-894f-79f25f872495
+		summarizeBy: none
+		sourceColumn: mob
+
+	partition 'Vintage curve' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sql\vintage_curve.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"issue_year", "term_months", "mob", "loans", "cumulative_bad_loans"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"issue_year", Int64.Type}, {"term_months", Int64.Type}, {"mob", Int64.Type}, {"loans", Int64.Type}, {"cumulative_bad_loans", Int64.Type}}, "en-US")
+				in
+				    Typed

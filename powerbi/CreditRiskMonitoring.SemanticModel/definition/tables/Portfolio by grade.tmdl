@@ -1,0 +1,57 @@
+table 'Portfolio by grade'
+	lineageTag: f879ab70-ddcc-5a0e-865d-65a4b0baea5a
+
+	/// Still owed at the snapshot
+	measure 'Outstanding principal' = SUM('Portfolio by grade'[outstanding_principal])
+		formatString: $#,0
+		lineageTag: 43975f73-2f1e-55b1-b586-96566378b6a8
+
+	/// Share of outstanding principal 16 or more days late, or in default
+	measure 'Late or in default' = DIVIDE(SUMX('Portfolio by grade', 'Portfolio by grade'[outstanding_principal] * 'Portfolio by grade'[late_or_default_share_of_outstanding]), SUM('Portfolio by grade'[outstanding_principal]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 15bb1c8d-1cbc-593d-a946-f98e197a4b0d
+
+	column Grade
+		dataType: string
+		lineageTag: 8c95c61f-9286-5b19-a4f8-56c9332a3a93
+		summarizeBy: none
+		sourceColumn: grade
+
+	column loans_ever
+		dataType: int64
+		isHidden
+		lineageTag: daaf2061-920c-5d28-9c74-ce81090bbea3
+		summarizeBy: none
+		sourceColumn: loans_ever
+
+	column funded_amount_ever
+		dataType: double
+		isHidden
+		lineageTag: 19658601-41d7-5fe2-b291-21a747849317
+		summarizeBy: none
+		sourceColumn: funded_amount_ever
+
+	column outstanding_principal
+		dataType: double
+		isHidden
+		lineageTag: 112b4169-aba5-5a9d-b8ab-4c645553f228
+		summarizeBy: none
+		sourceColumn: outstanding_principal
+
+	column late_or_default_share_of_outstanding
+		dataType: double
+		isHidden
+		lineageTag: 011daaf9-c100-5ff7-93b9-886b915f1bb7
+		summarizeBy: none
+		sourceColumn: late_or_default_share_of_outstanding
+
+	partition 'Portfolio by grade' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "sql\portfolio_by_grade.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.SelectColumns(Headers, {"grade", "loans_ever", "funded_amount_ever", "outstanding_principal", "late_or_default_share_of_outstanding"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"grade", type text}, {"loans_ever", Int64.Type}, {"funded_amount_ever", type number}, {"outstanding_principal", type number}, {"late_or_default_share_of_outstanding", type number}}, "en-US")
+				in
+				    Typed
