@@ -4,6 +4,7 @@ Which personal loan applicants are likely not to repay, and how far can the mode
 
 - **Ranking was stable but modest:** AUC 0.645 on 194,357 36-month loans from January to September 2015, against 0.601 for the FICO score alone and 0.677 for the lender's own interest rate.
 - **Default probabilities were too low in 2015:** 12.4% predicted, 14.9% observed. The recommendation is to use the score for ranking only until it is recalibrated.
+- **Live app:** [open the Streamlit app](https://credit-risk-model-validation-izfwelhcaaxuywhhhpsfrj.streamlit.app/). If it is asleep, select the button to wake it and wait a minute or so.
 - **Full findings:** [validation report (Word)](reports/model_validation_report.docx).
 
 This is a portfolio project. The data is not Irish, and this is not a regulatory IRB or IFRS 9 model.
@@ -24,7 +25,7 @@ This is a portfolio project. The data is not Irish, and this is not a regulatory
 
 ## Streamlit app
 
-Needs Python 3.12 or later (tested with 3.12 and 3.14 on Windows).
+[Open the live app](https://credit-risk-model-validation-izfwelhcaaxuywhhhpsfrj.streamlit.app/), or run it on your own computer. That needs Python 3.12 or later (tested with 3.12 and 3.14 on Windows).
 
 ```powershell
 pip install -r requirements.txt
