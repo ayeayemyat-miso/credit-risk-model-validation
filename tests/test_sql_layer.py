@@ -518,7 +518,7 @@ def run(monkeypatch, *arguments):
 def test_runner_exports_every_report_exactly(project, monkeypatch):
     write_csv(sql_layer.RAW, LOANS)
     run(monkeypatch)
-    names = ["data_quality", "default_rate_by_segment", "missing_by_quarter", "portfolio_by_grade",
+    names = ["data_quality", "default_rate_by_segment", "loan_timing", "missing_by_quarter", "portfolio_by_grade",
              "portfolio_by_status", "vintage_curve", "vintage_summary"]
     assert sorted(path.stem for path in sql_layer.REPORT_DIR.iterdir()) == names
     with duckdb.connect(str(sql_layer.DB), read_only=True) as connection:

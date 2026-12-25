@@ -1,10 +1,35 @@
-# Credit Risk Model Validation — LendingClub Portfolio
+# Credit Scorecard and Model Validation
 
-An independent Python project demonstrating credit risk modelling, model validation, illustrative Expected Credit Loss (ECL), hypothetical Risk-Weighted Assets (RWA), and stress testing using historical LendingClub loan data.
+Which personal loan applicants are likely not to repay, and how far can the model be trusted? A points-based scorecard built on LendingClub loans (United States, 2011 to 2013) and tested on 2014 and 2015.
 
-**Tools:** Python, pandas, scikit-learn, Streamlit
+- **Ranking was stable but modest:** AUC 0.645 on 194,357 loans from 2015, against 0.601 for the FICO score alone and 0.677 for the lender's own interest rate.
+- **Default probabilities were too low in 2015:** 12.4% predicted, 14.9% observed. The recommendation is to use the score for ranking only until it is recalibrated.
+- **Full findings:** [validation report (Word)](reports/model_validation_report.docx).
 
-## Project Overview
+This is a portfolio project. The data is not Irish, and this is not a regulatory IRB or IFRS 9 model.
+
+**Tools:** SQL (DuckDB), Python, pandas, scikit-learn, Streamlit
+
+## Dashboard
+
+```powershell
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+| Page | What it does |
+|---|---|
+| Score an applicant | Points, score and up to four reasons for lost points |
+| Validation results | How the scorecard did in 2014 and 2015, and what a cut-off would do |
+| Expected loss of one loan | Turns a default probability into an expected loss in three stages. A teaching example, not an IFRS 9 model |
+| Irish mortgage rules | Central Bank of Ireland loan-to-income and loan-to-value limits, checked on 25 December 2026. Rules only: no default model, and no link to the US scorecard |
+| Earlier version | The first version of this project |
+
+The app reads the published reports. It needs neither the raw data nor the database.
+
+## Earlier Version
+
+The first version of this project modelled default month by month and applied it to a small sample. It is kept for reference. **Its ECL is not an allowance on the balances shown:** it is calculated from the original loan amounts (36.1 million) over the full term, while the recorded balance is only 4.4 million, and the stages were assigned at random.
 
 | Module | Method |
 |---|---|
@@ -17,7 +42,7 @@ An independent Python project demonstrating credit risk modelling, model validat
 | Validation | Out-of-time performance and calculation checks |
 | Stress Testing | Hypothetical PD and LGD sensitivity scenarios |
 
-## Dataset
+### Dataset of the earlier version
 
 - Source: LendingClub historical loan data (2007–2018Q4)
 - Filtered population: 444,919 loans
@@ -26,7 +51,7 @@ An independent Python project demonstrating credit risk modelling, model validat
 - Out-of-time testing: 2014 vintage
 - Current-status subset: **1,789 loans**
 
-## Key Results
+### Results of the earlier version
 
 | Metric | Result |
 |---|---:|
@@ -41,24 +66,9 @@ An independent Python project demonstrating credit risk modelling, model validat
 
 PD validation uses 30,827 eligible out-of-time test loans. Monetary amounts are in source-currency units.
 
-## Interactive Dashboard
-
-A Streamlit dashboard presents:
-
-- Portfolio overview and credit risk metrics
-- PD/LGD model validation and explanations
-- Illustrative ECL and RWA calculations
-- Hypothetical stress-testing results
-
-**Run locally:**
-
-```powershell
-streamlit run app.py
-```
-
 ## SQL Data Layer
 
-The raw file is loaded into DuckDB and cleaned with the scripts in `sql/`, which run in number order. They also produce the vintage, default rate, missing data and portfolio reports in `reports/sql/`.
+The raw file is loaded into DuckDB and cleaned with the scripts in `sql/`, which run in number order. They also produce the vintage, default rate, loan timing, missing data and portfolio reports in `reports/sql/`.
 
 Tested with Python 3.14:
 
@@ -71,11 +81,12 @@ python src/build_scorecard.py
 python src/challenger.py
 python src/scorecard_validation.py
 python src/scorecard_validation.py --final-test
+python src/build_report.py
 python -m pytest
 ```
 
 - **Raw data:** the 1.7 GB file is not in this repository. Save the LendingClub accepted loans file (2007 to 2018 Q4, usually shared as `accepted_2007_to_2018Q4.csv`; 2,260,701 data rows) as `data/raw/loan_data.csv`. The first load takes a few minutes.
-- **Tests:** `tests/test_sql_layer.py`, `tests/test_scorecard.py`, `tests/test_build_scorecard.py` and `tests/test_scorecard_validation.py` need no download. The `*_real_data.py` files are skipped until the scripts above have been run. The comparison with the older pandas code also needs `python src/data_prep.py` to be run first.
+- **Tests:** `tests/test_sql_layer.py`, `tests/test_scorecard.py`, `tests/test_build_scorecard.py`, `tests/test_scorecard_validation.py`, `tests/test_app.py`, `tests/test_irish_mortgage.py`, `tests/test_ecl_illustration.py` and `tests/test_report.py` need no download. The `*_real_data.py` files are skipped until the scripts above have been run. The comparison with the older pandas code also needs `python src/data_prep.py` to be run first.
 - **Test data discipline:** looks at validation and final test data are recorded in `docs/test_data_log.md`.
 - **Licence:** the MIT licence covers the code, not the LendingClub data.
 
@@ -131,4 +142,4 @@ Details, weak points and recommendations are in `docs/validation_results.md`.
 
 This is an **educational portfolio project**, not a production credit risk system or a regulatory IFRS 9/Basel capital model.
 
-Key limitations include synthetic staging, historical recovery-based LGD, contractual EAD assumptions, incomplete default follow-up, non-EIR discounting, and hypothetical risk weights and stress scenarios.
+The limits of the scorecard are in the validation report. Limits of the earlier version include synthetic staging, historical recovery-based LGD, contractual EAD assumptions, incomplete default follow-up, non-EIR discounting, and hypothetical risk weights and stress scenarios.

@@ -1,6 +1,7 @@
 """Local Streamlit dashboard for the educational credit-risk validation project."""
 
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
@@ -8,11 +9,15 @@ import streamlit as st
 
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+import app_pages  # noqa: E402
+
 PROCESSED = ROOT / "data" / "processed"
 REPORTS = ROOT / "reports"
 FIGURES = REPORTS / "figures"
 
-PAGES = [
+# First version of the project, kept for reference. Only these pages load its data.
+EARLIER_PAGES = [
     "Portfolio Overview",
     "Model Validation",
     "Illustrative ECL & RWA",
@@ -81,7 +86,8 @@ st.markdown(
         min-height: 112px;
     }
     [data-testid="stMetricLabel"] { color: var(--muted); font-size: 0.82rem; }
-    [data-testid="stMetricValue"] { color: var(--ink); font-weight: 650; }
+    [data-testid="stMetricValue"] { color: var(--ink); font-weight: 650; font-size: 1.6rem; }
+    [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * { white-space: normal !important; overflow: visible; }
     h1, h2, h3 { color: var(--ink); }
     .eyebrow {
         color: var(--teal);
@@ -321,7 +327,7 @@ def page_overview(data):
         st.subheader("Current synthetic staging")
         stage_frame = (staging.loc[staging.loan_status.eq("Current"), "synthetic_stage"]
                        .value_counts().rename_axis("Synthetic stage").rename("Loans").reset_index())
-        st.dataframe(stage_frame, hide_index=True, use_container_width=True)
+        st.dataframe(stage_frame, hide_index=True, width="stretch")
         st.caption("Synthetic Stage 1/2 are illustrative scenario labels, not observed SICR assessments.")
 
     with st.expander("Understanding the Dataset and Modelling Workflow"):
@@ -389,10 +395,10 @@ def page_validation(data):
 
     roc_col, calibration_col = st.columns(2)
     with roc_col:
-        st.image(data["roc_image"], use_container_width=True)
+        st.image(data["roc_image"], width="stretch")
         st.caption("ROC curve uses eligible out-of-time test loans only.")
     with calibration_col:
-        st.image(data["calibration_image"], use_container_width=True)
+        st.image(data["calibration_image"], width="stretch")
         st.caption("Calibration plot uses eligible out-of-time test loans only.")
 
     with st.expander("Understanding PD Validation Metrics"):
@@ -447,7 +453,7 @@ def page_validation(data):
             "rmse": "{:.4f}", "r2": "{:.4f}", "exact_one_share": "{:.1%}",
         }, na_rep="-"),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
     with st.expander("Understanding LGD Validation Metrics"):
         st.markdown(
@@ -516,7 +522,7 @@ def page_ecl_rwa(data):
             "Selected ECL": [stage1_ecl, stage2_ecl],
         })
         st.bar_chart(stage_table.set_index("Synthetic stage")[["Selected ECL"]])
-        st.dataframe(stage_table.style.format({"Selected ECL": "{:,.2f}"}), hide_index=True, use_container_width=True)
+        st.dataframe(stage_table.style.format({"Selected ECL": "{:,.2f}"}), hide_index=True, width="stretch")
     with right:
         st.subheader("Hypothetical RWA sensitivity")
         st.metric("Illustrative RWA at 100% assumed weight", fmt_source_units(rwa_baseline))
@@ -525,7 +531,7 @@ def page_ecl_rwa(data):
                 "hypothetical_risk_weight": "{:.0%}", "illustrative_rwa": "{:,.2f}",
             }),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
     st.markdown(
         "The RWA illustration applies a hypothetical 100% weight to the recorded Current "
@@ -596,7 +602,7 @@ def page_stress_testing(data):
 
     left, right = st.columns([1.1, 0.9])
     with left:
-        st.image(data["stress_image"], use_container_width=True)
+        st.image(data["stress_image"], width="stretch")
         st.caption("Existing stress-testing figure; fixed Synthetic Stage 1/2 contributions.")
     with right:
         st.subheader("Scenario assumptions and totals")
@@ -610,7 +616,7 @@ def page_stress_testing(data):
             "ecl_total": "{:,.2f}",
             "change_vs_baseline": "+{:,.2f}",
             "pct_change_vs_baseline": "+{:.2f}%",
-        }), hide_index=True, use_container_width=True)
+        }), hide_index=True, width="stretch")
         st.caption(
             f"Combined adverse increases selected ECL by "
             f"{fmt_source_units(combined.change_vs_baseline)} "
@@ -628,7 +634,7 @@ def page_stress_testing(data):
         "ecl_total": "{:,.2f}",
         "change_vs_baseline": "+{:,.2f}",
         "pct_change_vs_baseline": "+{:.2f}%",
-    }), hide_index=True, use_container_width=True)
+    }), hide_index=True, width="stretch")
 
     with st.expander("Understanding the Stress Scenarios"):
         st.markdown(
@@ -660,20 +666,30 @@ def page_stress_testing(data):
 
 
 def main():
+    with st.sidebar:
+        st.markdown('<div class="sidebar-title">Credit Risk Scorecard</div>', unsafe_allow_html=True)
+        section = st.radio("Section", [*app_pages.PAGES, "Earlier version"], label_visibility="collapsed")
+        st.divider()
+        st.caption("LendingClub loans, United States, 2011 to 2015. Portfolio project, not for "
+                   "lending or regulatory use.")
+    if section in app_pages.PAGES:
+        app_pages.PAGES[section](ROOT, read_csv)
+        return
+
     try:
         data = load_data()
     except Exception as exc:
         st.error(f"Dashboard data validation failed: {exc}")
         st.stop()
-
-    with st.sidebar:
-        st.markdown('<div class="eyebrow">Risk analytics</div>', unsafe_allow_html=True)
-        st.markdown('<div class="sidebar-title">Credit Risk Validation</div>', unsafe_allow_html=True)
-        page = st.radio("Dashboard section", PAGES, label_visibility="collapsed")
-        st.divider()
-        st.caption("Historical LendingClub sample · local read-only dashboard")
-        st.caption("Educational analysis; not regulatory reporting.")
-
+    page = st.segmented_control("Page of the earlier version", EARLIER_PAGES, default=EARLIER_PAGES[0],
+                                required=True)
+    st.markdown(
+        '<div class="caveat"><strong>Earlier version, replaced by the other pages.</strong> '
+        "Do not read its ECL as an allowance on the balances shown. It is calculated from the "
+        "original loan amounts (36.1 million) over the full term, while the recorded balance is "
+        "only 4.4 million, and the stages were assigned at random.</div>",
+        unsafe_allow_html=True,
+    )
     if page == "Portfolio Overview":
         page_overview(data)
     elif page == "Model Validation":
