@@ -1,0 +1,17 @@
+variable,label,information_value,bins,decision
+fico_low,FICO score,0.1385,6,used
+annual_inc_combined,Annual income (USD),0.0966,6,used
+loan_to_income,Loan amount / annual income,0.0433,5,used
+dti_combined,Debt-to-income ratio (%),0.04,6,used
+revol_util,Credit card utilisation (%),0.0341,5,used
+home_ownership,Home ownership,0.0334,3,used
+inq_last_6mths,Credit enquiries in last 6 months,0.0294,4,used
+purpose,Loan purpose,0.0257,3,used
+credit_history_months,Length of credit history (months),0.0201,5,used
+emp_length_years,Years in current job,0.0128,3,dropped: information value below 0.02
+total_acc,Credit accounts ever held,0.0119,4,dropped: information value below 0.02
+mths_since_last_delinq,Months since last late payment,0.0,2,dropped: information value below 0.02
+delinq_2yrs,Late payments (30+ days) in last 2 years,0.0,1,dropped: information value below 0.02
+pub_rec,Adverse public records,0.0,1,dropped: information value below 0.02
+pub_rec_bankruptcies,Bankruptcies on record,0.0,1,dropped: information value below 0.02
+open_acc,Open credit accounts,0.0,1,dropped: information value below 0.02

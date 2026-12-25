@@ -1,0 +1,542 @@
+{
+  "base_score": 600,
+  "base_odds": 30,
+  "pdo": 40,
+  "characteristics": [
+    {
+      "name": "fico_low",
+      "label": "FICO score",
+      "reason": "FICO score is below the average for approved loans",
+      "kind": "numeric",
+      "limits": [
+        675.0,
+        700.0,
+        715.0,
+        740.0,
+        765.0
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        33673,
+        57794,
+        25372,
+        23014,
+        10045,
+        8095
+      ],
+      "bad": [
+        5888,
+        8129,
+        2746,
+        2011,
+        660,
+        346
+      ],
+      "woe": [
+        -0.3924816902348049,
+        -0.13418358981142786,
+        0.16479971610382932,
+        0.401813682268512,
+        0.7099294043176217,
+        1.1635060896806215
+      ],
+      "iv": 0.1385125700339726,
+      "coefficient": -0.8013454779719936,
+      "points": [
+        39,
+        51,
+        65,
+        76,
+        90,
+        111
+      ],
+      "average_points": 59.8860709018754
+    },
+    {
+      "name": "annual_inc_combined",
+      "label": "Annual income (USD)",
+      "reason": "Income is below the average for approved loans",
+      "kind": "numeric",
+      "limits": [
+        42000.0,
+        50000.0,
+        63968.0,
+        78000.0,
+        91000.0
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        38008,
+        17063,
+        31824,
+        22913,
+        16501,
+        31684
+      ],
+      "bad": [
+        6596,
+        2478,
+        4055,
+        2537,
+        1580,
+        2534
+      ],
+      "woe": [
+        -0.38332799829850966,
+        -0.17162034977657398,
+        -0.020130384239584374,
+        0.13920823585460446,
+        0.3010671774151586,
+        0.4984809905512653
+      ],
+      "iv": 0.09655780779477717,
+      "coefficient": -0.6319148421711387,
+      "points": [
+        43,
+        51,
+        57,
+        62,
+        68,
+        76
+      ],
+      "average_points": 58.66831441899325
+    },
+    {
+      "name": "loan_to_income",
+      "label": "Loan amount / annual income",
+      "reason": "Loan is larger, relative to income, than the average approved loan",
+      "kind": "numeric",
+      "limits": [
+        0.15625,
+        0.22857142857142856,
+        0.26666666666666666,
+        0.3142857142857143
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        63151,
+        39387,
+        15917,
+        15805,
+        23733
+      ],
+      "bad": [
+        6564,
+        4715,
+        2122,
+        2369,
+        4010
+      ],
+      "woe": [
+        0.21009541653151345,
+        0.05107555770801525,
+        -0.07226854001317581,
+        -0.20872043075001265,
+        -0.3511214564504313
+      ],
+      "iv": 0.04326483980373086,
+      "coefficient": -0.6743205434724466,
+      "points": [
+        66,
+        59,
+        55,
+        49,
+        44
+      ],
+      "average_points": 58.14137968137829
+    },
+    {
+      "name": "dti_combined",
+      "label": "Debt-to-income ratio (%)",
+      "reason": "Debt payments take a larger share of income than the average approved loan",
+      "kind": "numeric",
+      "limits": [
+        8.08,
+        15.0,
+        18.26,
+        20.62,
+        26.94
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        23662,
+        47359,
+        23750,
+        15808,
+        31601,
+        15813
+      ],
+      "bad": [
+        2277,
+        5147,
+        2947,
+        2111,
+        4662,
+        2636
+      ],
+      "woe": [
+        0.29564007630148587,
+        0.1602105299653526,
+        0.010169192526447511,
+        -0.07417995678795354,
+        -0.18995286974891143,
+        -0.3349361460676885
+      ],
+      "iv": 0.03998211054450971,
+      "coefficient": -0.48750780502925894,
+      "points": [
+        66,
+        62,
+        58,
+        55,
+        52,
+        48
+      ],
+      "average_points": 57.896020709778284
+    },
+    {
+      "name": "revol_util",
+      "label": "Credit card utilisation (%)",
+      "reason": "Credit card balances are close to their limits",
+      "kind": "numeric",
+      "limits": [
+        23.1,
+        44.3,
+        62.1,
+        87.3
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        15714,
+        31514,
+        39584,
+        55210,
+        15867
+      ],
+      "bad": [
+        1319,
+        3472,
+        4854,
+        7580,
+        2541
+      ],
+      "woe": [
+        0.4455898503773623,
+        0.14477349048582847,
+        0.023639223194358953,
+        -0.10617877860132525,
+        -0.2870728542370573
+      ],
+      "iv": 0.03410932458904177,
+      "coefficient": -0.29202219314002265,
+      "points": [
+        65,
+        60,
+        58,
+        56,
+        53
+      ],
+      "average_points": 57.894045816998016
+    },
+    {
+      "name": "home_ownership",
+      "label": "Home ownership",
+      "reason": "Renting, or housing that is neither owned nor mortgaged",
+      "kind": "category",
+      "limits": [],
+      "categories": [
+        [
+          "MORTGAGE"
+        ],
+        [
+          "OWN"
+        ],
+        [
+          "OTHER",
+          "RENT"
+        ]
+      ],
+      "has_missing_bin": false,
+      "loans": [
+        75212,
+        13339,
+        69442
+      ],
+      "bad": [
+        7870,
+        1771,
+        10139
+      ],
+      "woe": [
+        0.20261027652841423,
+        -0.0676004268975728,
+        -0.1778300298379813
+      ],
+      "iv": 0.03335090877554844,
+      "coefficient": -0.4463722892713657,
+      "points": [
+        63,
+        56,
+        53
+      ],
+      "average_points": 58.01374744450703
+    },
+    {
+      "name": "inq_last_6mths",
+      "label": "Credit enquiries in last 6 months",
+      "reason": "One or more credit applications in the last 6 months",
+      "kind": "numeric",
+      "limits": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        81865,
+        44236,
+        20301,
+        11591
+      ],
+      "bad": [
+        8932,
+        5818,
+        3110,
+        1920
+      ],
+      "woe": [
+        0.15581374567735673,
+        -0.0565413926295651,
+        -0.23440641982648777,
+        -0.32744016292008415
+      ],
+      "iv": 0.02935538975520402,
+      "coefficient": -1.1427708203094116,
+      "points": [
+        68,
+        54,
+        42,
+        36
+      ],
+      "average_points": 58.39171355692974
+    },
+    {
+      "name": "purpose",
+      "label": "Loan purpose",
+      "reason": "Loans for this purpose have defaulted more often than average",
+      "kind": "category",
+      "limits": [],
+      "categories": [
+        [
+          "car",
+          "credit_card",
+          "home_improvement",
+          "major_purchase"
+        ],
+        [
+          "debt_consolidation",
+          "house",
+          "moving",
+          "renewable_energy",
+          "vacation",
+          "wedding"
+        ],
+        [
+          "medical",
+          "other",
+          "small_business"
+        ]
+      ],
+      "has_missing_bin": false,
+      "loans": [
+        52072,
+        93328,
+        12593
+      ],
+      "bad": [
+        5498,
+        12099,
+        2183
+      ],
+      "woe": [
+        0.19251818454833833,
+        -0.039945316492040014,
+        -0.38217385047014985
+      ],
+      "iv": 0.025716263042173226,
+      "coefficient": -0.9955405083996632,
+      "points": [
+        68,
+        55,
+        35
+      ],
+      "average_points": 57.69047362857848
+    },
+    {
+      "name": "credit_history_months",
+      "label": "Length of credit history (months)",
+      "reason": "Credit history is shorter than the average for approved loans",
+      "kind": "numeric",
+      "limits": [
+        85.0,
+        141.0,
+        184.0,
+        209.0
+      ],
+      "categories": [],
+      "has_missing_bin": false,
+      "loans": [
+        15614,
+        38938,
+        39894,
+        15853,
+        47694
+      ],
+      "bad": [
+        2499,
+        5254,
+        5054,
+        1856,
+        5117
+      ],
+      "woe": [
+        -0.2863123278327289,
+        -0.08606341426169853,
+        -0.013514785248866354,
+        0.07616939476737818,
+        0.17464355333901108
+      ],
+      "iv": 0.020124810914682302,
+      "coefficient": -0.2487528238556223,
+      "points": [
+        53,
+        56,
+        57,
+        58,
+        60
+      ],
+      "average_points": 57.36419967973265
+    }
+  ],
+  "intercept": -1.9462857604837802,
+  "selection": [
+    {
+      "variable": "fico_low",
+      "label": "FICO score",
+      "information_value": 0.1385,
+      "bins": 6,
+      "decision": "used"
+    },
+    {
+      "variable": "annual_inc_combined",
+      "label": "Annual income (USD)",
+      "information_value": 0.0966,
+      "bins": 6,
+      "decision": "used"
+    },
+    {
+      "variable": "loan_to_income",
+      "label": "Loan amount / annual income",
+      "information_value": 0.0433,
+      "bins": 5,
+      "decision": "used"
+    },
+    {
+      "variable": "dti_combined",
+      "label": "Debt-to-income ratio (%)",
+      "information_value": 0.04,
+      "bins": 6,
+      "decision": "used"
+    },
+    {
+      "variable": "revol_util",
+      "label": "Credit card utilisation (%)",
+      "information_value": 0.0341,
+      "bins": 5,
+      "decision": "used"
+    },
+    {
+      "variable": "home_ownership",
+      "label": "Home ownership",
+      "information_value": 0.0334,
+      "bins": 3,
+      "decision": "used"
+    },
+    {
+      "variable": "inq_last_6mths",
+      "label": "Credit enquiries in last 6 months",
+      "information_value": 0.0294,
+      "bins": 4,
+      "decision": "used"
+    },
+    {
+      "variable": "purpose",
+      "label": "Loan purpose",
+      "information_value": 0.0257,
+      "bins": 3,
+      "decision": "used"
+    },
+    {
+      "variable": "credit_history_months",
+      "label": "Length of credit history (months)",
+      "information_value": 0.0201,
+      "bins": 5,
+      "decision": "used"
+    },
+    {
+      "variable": "emp_length_years",
+      "label": "Years in current job",
+      "information_value": 0.0128,
+      "bins": 3,
+      "decision": "dropped: information value below 0.02"
+    },
+    {
+      "variable": "total_acc",
+      "label": "Credit accounts ever held",
+      "information_value": 0.0119,
+      "bins": 4,
+      "decision": "dropped: information value below 0.02"
+    },
+    {
+      "variable": "mths_since_last_delinq",
+      "label": "Months since last late payment",
+      "information_value": 0.0,
+      "bins": 2,
+      "decision": "dropped: information value below 0.02"
+    },
+    {
+      "variable": "delinq_2yrs",
+      "label": "Late payments (30+ days) in last 2 years",
+      "information_value": 0.0,
+      "bins": 1,
+      "decision": "dropped: information value below 0.02"
+    },
+    {
+      "variable": "pub_rec",
+      "label": "Adverse public records",
+      "information_value": 0.0,
+      "bins": 1,
+      "decision": "dropped: information value below 0.02"
+    },
+    {
+      "variable": "pub_rec_bankruptcies",
+      "label": "Bankruptcies on record",
+      "information_value": 0.0,
+      "bins": 1,
+      "decision": "dropped: information value below 0.02"
+    },
+    {
+      "variable": "open_acc",
+      "label": "Open credit accounts",
+      "information_value": 0.0,
+      "bins": 1,
+      "decision": "dropped: information value below 0.02"
+    }
+  ]
+}

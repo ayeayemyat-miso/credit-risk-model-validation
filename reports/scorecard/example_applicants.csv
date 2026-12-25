@@ -1,0 +1,4 @@
+applicant,score,estimated_bad_rate,reasons
+A (strong),643,0.015575920722271352,
+B (average),516,0.12503520621731026,"Renting, or housing that is neither owned nor mortgaged; One or more credit applications in the last 6 months"
+C (weak),434,0.3717686863891579,"FICO score is below the average for approved loans; One or more credit applications in the last 6 months; Income is below the average for approved loans; Loan is larger, relative to income, than the average approved loan"

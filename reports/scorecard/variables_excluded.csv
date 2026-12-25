@@ -1,0 +1,8 @@
+variable,reason
+loan_amnt,larger loans look safer only because the lender gave them to stronger customers; loan_to_income is used instead
+revol_bal,no clear direction: high balances also reflect high incomes
+fico_high,same information as fico_low
+verification_status,"result of the lender's own checks, not a fact about the applicant"
+addr_state,location is not a fair or transferable reason to refuse credit
+mths_since_last_record,missing for 91% of loans; pub_rec covers it
+bureau fields that start in 2012,"mort_acc, bc_util, acc_open_past_24mths, percent_bc_gt_75, mths_since_recent_inq, tot_cur_bal, avg_cur_bal, tot_hi_cred_lim and mo_sin_old_rev_tl_op are missing for older loans, so they would measure the year, not the risk"
