@@ -1,0 +1,6 @@
+check,value,result
+predicted / observed bad rate,0.9291786918855536,green
+score bands outside 0.80 to 1.20,0.0,green
+fall in AUC from development,0.007888132872732045,green
+reversals between score bands,0.0,green
+score shift (PSI),0.004932549915339882,green

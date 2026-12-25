@@ -1,0 +1,13 @@
+{
+  "scorecard_sha256": "098771190fe0778cdf2031f704d1c7d634670e453b6d737927e05e8c565126ba",
+  "challenger_settings": {
+    "max_leaf_nodes": 16,
+    "max_iter": 300,
+    "learning_rate": 0.03
+  },
+  "chosen_on": "validation",
+  "cutoff": 510,
+  "yearly_cost": 0.07,
+  "log_odds_shift": 0.0,
+  "loss_given_bad": 0.5168133237214908
+}

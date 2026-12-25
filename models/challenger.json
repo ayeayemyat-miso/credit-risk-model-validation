@@ -1,0 +1,5 @@
+{
+  "max_leaf_nodes": 16,
+  "max_iter": 300,
+  "learning_rate": 0.03
+}
