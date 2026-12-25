@@ -1,0 +1,2 @@
+# The saved policy stores a SHA-256 of the scorecard file, so its bytes must not change on checkout.
+models/*.json -text

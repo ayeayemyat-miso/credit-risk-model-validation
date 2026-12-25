@@ -1,0 +1,14 @@
+check_no,severity,check_name,fail_rows
+1,BLOCKER,duplicate loan ids,0
+2,BLOCKER,raw rows neither loaded nor rejected,0
+3,BLOCKER,missing issue month,0
+4,BLOCKER,term is not 36 or 60 months,0
+5,BLOCKER,loan status not mapped to an outcome,0
+6,BLOCKER,loan amount missing or not positive,0
+7,INFO,annual income missing or zero,1671
+8,INFO,"dti missing or placeholder (-1, 999)",1848
+9,INFO,revolving utilisation above 100%,7343
+10,INFO,employment length missing,146907
+11,INFO,bad loans with no payment date,2325
+12,INFO,loans outside the credit policy,2749
+13,INFO,joint applications,120710
